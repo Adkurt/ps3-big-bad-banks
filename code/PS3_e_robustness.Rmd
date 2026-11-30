@@ -1,0 +1,118 @@
+---
+output:
+  word_document: default
+  html_document: default
+---
+
+# Exercise (e): Extension and Robustness Check
+
+## Setup
+
+```{r setup, message = FALSE, warning = FALSE}
+library(haven)
+library(lmtest)       # coeftest()
+library(sandwich)     # vcovCL() for clustered standard errors
+library(modelsummary)
+
+### Load the data
+df <- read_dta("../data/macro_workfile.dta")   # path relative to this file (code/)
+
+df$p10[df$p10 == 0] <- 1                       # one zero value, as in the authors' code
+df$log_gini  <- log(df$gini)
+df$log_theil <- log(df$theil)
+df$log_9010  <- log(df$p90) - log(df$p10)
+df$log_7525  <- log(df$p75) - log(df$p25)
+df$treat     <- df$`_intra`                    # 1 from the year after deregulation
+```
+
+## 1. Baseline: replication of the main result
+
+```{r baseline}
+# state and year fixed effects, standard errors clustered by state
+m1 <- lm(log_gini ~ treat + factor(statefip) + factor(wrkyr), data = df)
+coeftest(m1, vcov = vcovCL(m1, cluster = ~statefip))["treat", ]
+
+# with the authors' control variables
+m2 <- lm(log_gini ~ treat + gsp_pc_growth + prop_blacks + prop_dropouts +
+           prop_female_headed + unemploymentrate + factor(statefip) + factor(wrkyr),
+         data = df)
+coeftest(m2, vcov = vcovCL(m2, cluster = ~statefip))["treat", ]
+```
+
+## 2. Other inequality measures
+
+```{r measures}
+outcomes <- c("log_gini", "log_theil", "log_9010", "log_7525")
+
+res_measures <- t(sapply(outcomes, function(y) {
+  m <- lm(as.formula(paste(y, "~ treat + factor(statefip) + factor(wrkyr)")), data = df)
+  coeftest(m, vcov = vcovCL(m, cluster = ~statefip))["treat", c(1, 2, 4)]
+}))
+round(res_measures, 4)
+```
+
+## 3. Different sample: drop states deregulated before 1976
+
+```{r sample}
+# 12 states had deregulated before the data start: they are treated in every year
+# and only serve as a control group, so we drop them
+table(df$branch_reform[df$wrkyr == 1976] < 1976)
+
+df_late <- subset(df, branch_reform >= 1976)
+
+res_sample <- t(sapply(outcomes, function(y) {
+  m <- lm(as.formula(paste(y, "~ treat + factor(statefip) + factor(wrkyr)")), data = df_late)
+  coeftest(m, vcov = vcovCL(m, cluster = ~statefip))["treat", c(1, 2, 4)]
+}))
+round(res_sample, 4)
+```
+
+## 4. Placebo test: fake deregulation 5 years earlier
+
+```{r placebo}
+# use only years before the true deregulation, so the real effect cannot play a role;
+# the fake treatment switches on 5 years before the true one
+df_pre <- subset(df_late, treat == 0)
+df_pre$fake_treat <- as.numeric(df_pre$wrkyr > df_pre$branch_reform - 5)
+
+m_placebo <- lm(log_gini ~ fake_treat + factor(statefip) + factor(wrkyr), data = df_pre)
+coeftest(m_placebo, vcov = vcovCL(m_placebo, cluster = ~statefip))["fake_treat", ]
+```
+
+## 5. Event study: effect year by year
+
+```{r eventstudy}
+# years relative to deregulation, binned at -5 and +10; the year of the reform (0) is the reference
+df_late$rel <- df_late$wrkyr - df_late$branch_reform
+df_late$rel <- pmin(pmax(df_late$rel, -5), 10)
+df_late$rel <- relevel(factor(df_late$rel), ref = "0")
+
+m_es <- lm(log_gini ~ rel + factor(statefip) + factor(wrkyr), data = df_late)
+es <- coeftest(m_es, vcov = vcovCL(m_es, cluster = ~statefip))
+es <- es[grep("^rel", rownames(es)), ]
+
+years <- as.numeric(sub("rel", "", rownames(es)))
+est   <- es[, 1]
+se    <- es[, 2]
+
+plot(years, est, pch = 19, ylim = range(c(est - 1.96 * se, est + 1.96 * se)),
+     xlab = "Years relative to deregulation", ylab = "Effect on log Gini",
+     main = "Event study (reference year 0)")
+arrows(years, est - 1.96 * se, years, est + 1.96 * se, angle = 90, code = 3, length = 0.03)
+abline(h = 0, lty = 2)
+abline(v = 0, col = "grey")
+```
+
+## 6. Summary table
+
+```{r table}
+m_late <- lm(log_gini ~ treat + factor(statefip) + factor(wrkyr), data = df_late)
+
+modelsummary(
+  list("Baseline" = m1, "Controls" = m2, "Without early states" = m_late),
+  coef_map = c("treat" = "Deregulation"),
+  vcov     = ~statefip,
+  stars    = TRUE,
+  gof_omit = "AIC|BIC|Log|RMSE|F|R2 Adj"
+)
+```
