@@ -1,6 +1,6 @@
 # Replication: Beck, Levine & Levkov (2010), "Big Bad Banks?"
 
-Empirical Methods (UZH, HS 2026), Problem Set 3.
+Empirical Methods (UZH, HS 2026), Problem Sets 3 and 4.
 Group: Bachmann Livio, Bechtiger Robin Chris, Kurti Adnan, Liebert Luca.
 
 ## Folder structure
@@ -9,13 +9,17 @@ Group: Bachmann Livio, Bechtiger Robin Chris, Kurti Adnan, Liebert Luca.
 data/
   macro_workfile.dta              state-year panel (49 states, 1976-2006) from the authors' replication package
 code/
+  make_website_data.py            PS4, Python: computes all numbers shown on the website, writes docs/data.js
   problemset_3_Luca_Liebert.py    part (c), Python: main results (Table 1, Figures 1 and 2)
   PS3_e_robustness.Rmd            part (e), R: robustness checks (Table 2, Figure 3)
+docs/                             PS4 website (served with GitHub Pages)
+  index.html                      the page: text, charts (Plotly) and exam questions
+  data.js                         results used by the page, created by make_website_data.py
 ```
 
 ## How to run
 
-Both scripts read `data/macro_workfile.dta` with a path relative to the `code/` folder
+All scripts read `data/macro_workfile.dta` with a path relative to the `code/` folder
 and are independent of each other, so they can be run in any order.
 
 - Part (c): `python code/problemset_3_Luca_Liebert.py`
@@ -23,6 +27,10 @@ and are independent of each other, so they can be run in any order.
   Python packages: numpy, pandas, matplotlib, statsmodels
 - Part (e): open `code/PS3_e_robustness.Rmd` in RStudio and run all chunks (or knit it).
   R packages: haven, lmtest, sandwich, modelsummary
+- Website (PS4): `python code/make_website_data.py` recreates `docs/data.js`.
+  Python packages: numpy, pandas, scipy. The page itself is static HTML and needs no build step:
+  open `docs/index.html` in a browser, or see the live version on GitHub Pages
+  (Settings > Pages > Deploy from branch `main`, folder `/docs`).
 
 ## Data source
 

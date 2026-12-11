@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Bad Banks? Bank deregulation and inequality in the US</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#1f5f8b; --accent-soft:#e8f1f7; --warm:#b5532f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:18px}
+  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
+  header{background:var(--ink);color:#fff;padding:64px 0 48px}
+  header .kicker{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#9fb6c9}
+  header h1{font-size:44px;line-height:1.15;margin:10px 0 14px;font-weight:normal}
+  header p{color:#d5dbe4;max-width:680px;margin:0}
+  nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+  nav .wrap{display:flex;gap:22px;overflow-x:auto;padding-top:12px;padding-bottom:12px}
+  nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
+  nav a:hover{color:var(--accent)}
+  section{padding:46px 0 10px}
+  h2{font-size:30px;font-weight:normal;margin:0 0 8px}
+  h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;margin:26px 0 6px}
+  .lead{color:var(--muted);margin-top:0}
+  .summary{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:24px 28px;margin-top:34px;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+  .summary h2{font-size:24px;margin-bottom:12px}
+  .summary ul{padding-left:20px;margin:10px 0 0}
+  .summary li{margin-bottom:8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 20px 12px;margin:18px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;margin-bottom:8px}
+  .controls label.title{font-weight:600;color:var(--muted);margin-right:4px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:7px 12px;font:inherit;cursor:pointer;color:var(--ink);border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--accent);color:#fff}
+  select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .note{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;color:var(--muted)}
+  .chart{width:100%;height:430px}
+  .chart.small{height:300px}
+  table{width:100%;border-collapse:collapse;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--muted);font-weight:600;border-bottom:2px solid var(--ink)}
+  td.eff{font-weight:600}
+  tr.weak td{color:#9aa1ad}
+  .callout{background:var(--accent-soft);border-radius:6px;padding:14px 18px;font-size:16px;margin:16px 0}
+  details{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:14px 0;padding:0}
+  details summary{cursor:pointer;padding:16px 20px;list-style:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:15px;color:var(--accent)}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸ ";}
+  details[open] summary::before{content:"▾ ";}
+  details .ans{padding:0 22px 16px;font-size:16.5px}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px 4px;margin:20px 0}
+  .q .lvl{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--warm);font-weight:700}
+  .q p{margin:6px 0 10px}
+  .q details{border:0;border-top:1px solid var(--line);border-radius:0;margin:10px -22px 0}
+  footer{margin-top:50px;padding:30px 0 50px;border-top:1px solid var(--line);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;color:var(--muted)}
+  footer a{color:var(--accent)}
+  @media (max-width:640px){header h1{font-size:32px} body{font-size:17px} .chart{height:360px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Paper replication · Empirical Methods, UZH</div>
+    <h1>Did freeing the banks make America more equal?</h1>
+    <p>From the 1970s to the 1990s, US states removed rules that stopped banks from opening branches. We look at what happened to the gap between rich and poor afterwards.</p>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#summary">Summary</a>
+  <a href="#reforms">The reforms</a>
+  <a href="#effect">The effect over time</a>
+  <a href="#table">The numbers</a>
+  <a href="#states">Explore a state</a>
+  <a href="#questions">Exam questions</a>
+</div></nav>
+
+<div class="wrap">
+
+  <div class="summary" id="summary">
+    <h2>The paper in a nutshell</h2>
+    <p><b>Beck, Levine &amp; Levkov (2010), “Big Bad Banks? The Winners and Losers from Bank Deregulation in the United States”, <i>Journal of Finance</i>.</b></p>
+    <p><b>The question:</b> For a long time, many US states did not allow banks to open branches freely. One argument was that big banks only help the rich. But the rules also protected small local banks from competition. So, did removing these rules make incomes more or less unequal?</p>
+    <ul>
+      <li><b>The idea:</b> States removed the rules in different years. This allows us to compare states that already deregulated with states that had not yet done so, in the same year.</li>
+      <li><b>The finding:</b> After deregulation, income inequality fell. The Gini coefficient was about 2% lower on average, and the effect grew to roughly 3% after eight years.</li>
+      <li><b>Who gained:</b> The fall came from rising incomes at the bottom, not from falling incomes at the top.</li>
+      <li><b>Our check:</b> The result mostly holds when we remove the 12 states that deregulated before the data starts, but it becomes smaller and less certain for some measures.</li>
+    </ul>
+  </div>
+
+  <section id="reforms">
+    <h2>A wave of reforms, one state at a time</h2>
+    <p class="lead">Each bar shows how many states had removed the branching rules by that year. Twelve states had already done so before 1976, the first year in our data.</p>
+    <div class="card"><div id="wave" class="chart small"></div></div>
+    <p>Because the reforms were spread over more than 20 years, the researchers can use the states that had not yet deregulated as a comparison group. This method is called <b>difference-in-differences</b>: we compare how inequality changes in reform states with how it changes in the other states over the same period.</p>
+  </section>
+
+  <section id="effect">
+    <h2>What happened to inequality after the reform?</h2>
+    <p class="lead">Each dot shows how much higher or lower inequality was in a given year before or after the reform, compared with the year of the reform itself. The bars show the 95% confidence interval.</p>
+    <div class="card">
+      <div class="controls">
+        <span><label class="title">Measure</label>
+          <span class="seg" id="es-measure">
+            <button data-v="log_gini" class="on">Gini</button>
+            <button data-v="log_theil">Theil</button>
+            <button data-v="log_9010">90/10 gap</button>
+            <button data-v="log_7525">75/25 gap</button>
+          </span></span>
+        <span><label class="title">States</label>
+          <span class="seg" id="es-sample">
+            <button data-v="all" class="on">All 49</button>
+            <button data-v="late">Without 12 early states</button>
+          </span></span>
+      </div>
+      <div id="es" class="chart"></div>
+      <p class="note" id="es-note"></p>
+    </div>
+    <div class="callout">
+      <b>How to read this:</b> If the reform had no effect, the dots after year 0 would stay around zero. Instead they fall below zero and stay there, so inequality fell after deregulation. The dots <i>before</i> year 0 are a check. Ideally they should be close to zero, which means reform states and other states were on a similar path before the reform. Here they are slightly above zero, which is a reason for some caution.
+    </div>
+  </section>
+
+  <section id="table">
+    <h2>The main numbers</h2>
+    <p class="lead">Average change in inequality after deregulation, in percent. The model compares each state with itself over time and removes shocks that hit all states in the same year.</p>
+    <div class="card">
+      <div class="controls">
+        <span><label class="title">States</label>
+          <span class="seg" id="tb-sample">
+            <button data-v="all" class="on">All 49</button>
+            <button data-v="late">Without 12 early states</button>
+          </span></span>
+        <span><label class="title">Control variables</label>
+          <span class="seg" id="tb-ctrl">
+            <button data-v="0" class="on">Off</button>
+            <button data-v="1">On</button>
+          </span></span>
+      </div>
+      <table>
+        <thead><tr><th>Inequality measure</th><th>Effect</th><th>Std. error</th><th>p-value</th><th>Observations</th></tr></thead>
+        <tbody id="tb-body"></tbody>
+      </table>
+      <p class="note">Effect = $100\cdot(e^{\hat\beta}-1)$ from a regression of log inequality on a deregulation dummy with state and year fixed effects. Standard errors are clustered by state. Controls: growth of income per person, unemployment rate, and the shares of Black residents, high-school dropouts and female-headed households. Grey rows are not significant at the 5% level.</p>
+    </div>
+  </section>
+
+  <section id="states">
+    <h2>Explore a single state</h2>
+    <p class="lead">Pick a state to see its Gini coefficient over time, compared with the average of all states. The dashed line marks the year the state deregulated.</p>
+    <div class="card">
+      <div class="controls">
+        <span><label class="title">State</label> <select id="st-select"></select></span>
+      </div>
+      <div id="st" class="chart"></div>
+      <p class="note" id="st-note"></p>
+    </div>
+    <p>Single states move up and down a lot from year to year, partly because the survey samples in small states are small. This is why the paper looks at the average pattern across all states rather than at any one state.</p>
+  </section>
+
+  <section id="questions">
+    <h2>Test yourself: three exam-style questions</h2>
+    <p class="lead">The questions get harder as you go. Try to answer them before opening the solution.</p>
+
+    <div class="q">
+      <div class="lvl">Question 1 · Warm-up</div>
+      <p>The main regression is
+      $$\log(\text{Gini})_{st} = \alpha_s + \delta_t + \beta\, D_{st} + \varepsilon_{st},$$
+      where $D_{st}=1$ once state $s$ has deregulated. The estimate is $\hat\beta=-0.022$ with a clustered standard error of $0.0076$. Interpret $\hat\beta$. What do $\alpha_s$ and $\delta_t$ control for, and is the effect statistically significant?</p>
+      <details><summary>Show solution</summary><div class="ans">
+        <p>Because the outcome is in logs, deregulation lowers the Gini coefficient by about $100\cdot(e^{-0.022}-1)\approx-2.2\%$ on average.</p>
+        <p>$\alpha_s$ (state fixed effects) removes all differences between states that do not change over time, e.g. that some states are always more unequal. $\delta_t$ (year fixed effects) removes shocks that hit all states in the same year, e.g. national recessions or federal tax changes.</p>
+        <p>$t = -0.022/0.0076 \approx -2.9$, so $|t|>1.96$ and the effect is significant at the 5% level. Standard errors are clustered by state because the errors of one state are likely correlated over time.</p>
+      </div></details>
+    </div>
+
+    <div class="q">
+      <div class="lvl">Question 2 · Intermediate</div>
+      <p>The key assumption of this difference-in-differences design is parallel trends. (a) State it in words and explain how the chart above can be used to check it. (b) Suppose states tended to deregulate when their economy was already improving, and a growing economy reduces inequality by itself. Use the omitted variable bias formula to argue in which direction $\hat\beta$ is biased.</p>
+      <details><summary>Show solution</summary><div class="ans">
+        <p>(a) Without the reform, inequality in states that deregulated would have changed in the same way as in states that had not yet deregulated. We cannot observe this, but we can look at the years <i>before</i> the reform: if the pre-reform coefficients are close to zero, the groups were on similar paths. In our chart they are slightly positive and fall towards zero, which suggests inequality may already have been falling before the reform.</p>
+        <p>(b) Let $Z$ be the economic upswing. The OVB formula gives
+        $$\text{plim}\,\hat\beta = \beta + \gamma\,\frac{\text{Cov}(D,Z)}{\text{Var}(D)},$$
+        where $\gamma$ is the effect of $Z$ on log inequality. Here $\gamma<0$ (growth lowers inequality) and $\text{Cov}(D,Z)>0$ (reforms happen in good times). So the bias is negative: $\hat\beta$ would be <b>too negative</b> and overstate how much deregulation reduces inequality. Adding controls like income growth and unemployment shrinks $\hat\beta$ from $-0.022$ to $-0.018$, which is in line with this.</p>
+      </div></details>
+    </div>
+
+    <div class="q">
+      <div class="lvl">Question 3 · Advanced</div>
+      <p>Twelve states deregulated before 1976 and are “treated” in every year of the data. (a) Why can these states be a problem for the two-way fixed effects estimate when the effect grows over time? (b) Kroszner and Strahan (1999) show that deregulation came later in states where small banks were politically strong. Could the share of small banks serve as an instrument for $D_{st}$? Discuss both IV conditions.</p>
+      <details><summary>Show solution</summary><div class="ans">
+        <p>(a) In a regression with state and year fixed effects, states that are already treated end up acting as a comparison group for states that deregulate later. If the effect keeps growing over time, the already-treated states are still changing because of their own reform, so they are not a clean control. This can bias $\hat\beta$. When we drop the 12 early states, the Gini effect becomes smaller ($-0.017$) but stays significant, while the 90/10 effect is no longer significant.</p>
+        <p>(b) <b>Relevance:</b> $\text{Cov}(Z,D)\neq0$. This is plausible and testable: a strong small-bank lobby delayed reform, which we can check with the first-stage F-statistic. <b>Exclusion restriction:</b> $\text{Cov}(Z,\varepsilon)=0$, i.e. the small-bank share may affect inequality only through deregulation. This is doubtful: states with many small banks are often more rural and have a different economic structure, which can affect inequality directly. If this is true, the IV estimate is also biased, and the exclusion restriction cannot be tested with only one instrument.</p>
+      </div></details>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Source:</b> Beck, T., Levine, R. and Levkov, A. (2010). Big Bad Banks? The Winners and Losers from Bank Deregulation in the United States. <i>Journal of Finance</i>, 65(5), 1637–1667. Data from the authors' replication package (<a href="https://doi.org/10.34894/B1K9OU">DataverseNL</a>). All estimates on this page are our own replication: 48 states and the District of Columbia, 1976–2006.</p>
+    <p><b>Code:</b> <a href="https://github.com/Adkurt/ps3-big-bad-banks">github.com/Adkurt/ps3-big-bad-banks</a></p>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.DATA;
+const NAMES = {log_gini:'Gini coefficient', log_theil:'Theil index', log_9010:'90/10 income gap', log_7525:'75/25 income gap'};
+const FONT = {family:'system-ui, -apple-system, Segoe UI, sans-serif', size:13, color:'#1d2433'};
+const CFG = {displayModeBar:false, responsive:true};
+const pct = b => 100*(Math.exp(b)-1);
+
+function seg(id, cb){
+  const el = document.getElementById(id);
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    el.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); cb();
+  }));
+}
+const val = id => document.querySelector('#'+id+' button.on').dataset.v;
+
+/* reform wave */
+(function(){
+  const yrs = []; for(let y=1970;y<=2000;y++) yrs.push(y);
+  const n = yrs.map(y => D.states.filter(s => s.reform <= y).length);
+  Plotly.newPlot('wave', [{x:yrs, y:n, type:'bar', marker:{color:yrs.map(y=>y<1976?'#9fb6c9':'#1f5f8b')},
+    hovertemplate:'%{x}: %{y} states deregulated<extra></extra>'}],
+    {margin:{l:50,r:10,t:10,b:40}, font:FONT, yaxis:{title:'States deregulated', range:[0,50], gridcolor:'#eef0f3'},
+     xaxis:{dtick:5}, plot_bgcolor:'#fff', paper_bgcolor:'#fff',
+     shapes:[{type:'line',x0:1975.5,x1:1975.5,y0:0,y1:50,line:{dash:'dot',color:'#5b6475'}}],
+     annotations:[{x:1975.5,y:48,text:'data starts',showarrow:false,xanchor:'left',font:{size:12,color:'#5b6475'}}]}, CFG);
+})();
+
+/* event study */
+function drawES(){
+  const m = val('es-measure'), s = val('es-sample');
+  const r = D.es.filter(e => e.measure===m && e.sample===s).sort((a,b)=>a.k-b.k);
+  const x = r.map(e=>e.k).concat([0]); const y = r.map(e=>pct(e.b)).concat([0]);
+  const hi = r.map(e=>pct(e.hi)-pct(e.b)).concat([0]); const lo = r.map(e=>pct(e.b)-pct(e.lo)).concat([0]);
+  const cols = x.map(k => k<0 ? '#8a94a6' : (k===0 ? '#b5532f' : '#1f5f8b'));
+  Plotly.react('es', [{x, y, type:'scatter', mode:'markers',
+      marker:{size:9, color:cols},
+      error_y:{type:'data', symmetric:false, array:hi, arrayminus:lo, color:'#b9c2cf', thickness:1.5, width:0},
+      hovertemplate:'Year %{x} relative to reform<br>%{y:.1f}%<extra></extra>'}],
+    {margin:{l:60,r:10,t:10,b:50}, font:FONT, showlegend:false, plot_bgcolor:'#fff', paper_bgcolor:'#fff',
+     xaxis:{title:'Years relative to deregulation (−10 and +15 include all earlier/later years)', dtick:5, zeroline:false},
+     yaxis:{title:NAMES[m]+', % change', ticksuffix:'%', gridcolor:'#eef0f3', zeroline:true, zerolinecolor:'#1d2433'},
+     shapes:[{type:'rect',x0:-10.6,x1:-0.5,y0:0,y1:1,yref:'paper',fillcolor:'#f4f5f8',line:{width:0},layer:'below'},
+             {type:'line',x0:0,x1:0,y0:0,y1:1,yref:'paper',line:{dash:'dash',color:'#b5532f'}}],
+     annotations:[{x:-5.5,y:1,yref:'paper',text:'before the reform',showarrow:false,yanchor:'top',font:{size:12,color:'#5b6475'}},
+                  {x:7.5,y:1,yref:'paper',text:'after the reform',showarrow:false,yanchor:'top',font:{size:12,color:'#5b6475'}}]}, CFG);
+  const after = r.filter(e=>e.k>=5 && e.k<=10).map(e=>pct(e.b)); const avg = after.reduce((a,b)=>a+b,0)/after.length;
+  document.getElementById('es-note').textContent =
+    `${NAMES[m]}, ${s==='all'?'all 49 states':'without the 12 states that deregulated before 1976'}: 5 to 10 years after the reform, ` +
+    `the measure is on average ${Math.abs(avg).toFixed(1)}% ${avg<0?'lower':'higher'} than in the reform year.`;
+}
+seg('es-measure', drawES); seg('es-sample', drawES); drawES();
+
+/* table */
+function drawTable(){
+  const s = val('tb-sample'), c = val('tb-ctrl')==='1';
+  const rows = ['log_gini','log_theil','log_9010','log_7525'].map(m => D.table.find(t => t.sample===s && t.measure===m && t.controls===c));
+  document.getElementById('tb-body').innerHTML = rows.map(t => {
+    const stars = t.p<0.01?'***':t.p<0.05?'**':t.p<0.1?'*':'';
+    return `<tr class="${t.p>=0.05?'weak':''}"><td>${NAMES[t.measure]}</td><td class="eff">${pct(t.b).toFixed(1)}%${stars}</td>`+
+           `<td>${t.se.toFixed(4)}</td><td>${t.p<0.001?'&lt;0.001':t.p.toFixed(3)}</td><td>${t.N.toLocaleString('en')}</td></tr>`;
+  }).join('');
+}
+seg('tb-sample', drawTable); seg('tb-ctrl', drawTable); drawTable();
+
+/* state explorer */
+(function(){
+  const sel = document.getElementById('st-select');
+  D.states.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(s => {
+    const o = document.createElement('option'); o.value = s.fips; o.textContent = s.name; sel.appendChild(o);
+  });
+  sel.value = 36;
+  function draw(){
+    const s = D.states.find(x => x.fips == sel.value);
+    const shapes = [], ann = [];
+    if (s.reform >= 1976){
+      shapes.push({type:'line',x0:s.reform,x1:s.reform,y0:0,y1:1,yref:'paper',line:{dash:'dash',color:'#b5532f'}});
+      ann.push({x:s.reform,y:1,yref:'paper',text:'deregulation '+s.reform,showarrow:false,xanchor:'left',yanchor:'top',font:{size:12,color:'#b5532f'}});
+    }
+    Plotly.react('st', [
+      {x:D.years, y:D.avg_gini, name:'Average of all states', mode:'lines', line:{color:'#9aa1ad', width:2, dash:'dot'},
+       hovertemplate:'%{x}: %{y:.3f}<extra>All states</extra>'},
+      {x:D.years, y:s.gini, name:s.name, mode:'lines+markers', line:{color:'#1f5f8b', width:2.5}, marker:{size:5},
+       hovertemplate:'%{x}: %{y:.3f}<extra>'+s.name+'</extra>'}],
+      {margin:{l:60,r:10,t:10,b:40}, font:FONT, plot_bgcolor:'#fff', paper_bgcolor:'#fff',
+       legend:{orientation:'h', y:-0.15}, yaxis:{title:'Gini coefficient', gridcolor:'#eef0f3'},
+       shapes, annotations:ann}, CFG);
+    document.getElementById('st-note').textContent = s.reform >= 1976
+      ? `${s.name} removed its branching restrictions in ${s.reform}.`
+      : `${s.name} removed its branching restrictions already in ${s.reform<1970?'the 1960s or earlier':s.reform}, before our data starts. It counts as deregulated in every year.`;
+  }
+  sel.addEventListener('change', draw); draw();
+})();
+</script>
+</body>
+</html>
