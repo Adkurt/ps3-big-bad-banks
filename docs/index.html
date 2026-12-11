@@ -81,6 +81,7 @@
   <a href="#reforms">The reforms</a>
   <a href="#effect">The effect over time</a>
   <a href="#table">The numbers</a>
+  <a href="#map">Map</a>
   <a href="#states">Explore a state</a>
   <a href="#questions">Exam questions</a>
 </div></nav>
@@ -153,6 +154,29 @@
         <tbody id="tb-body"></tbody>
       </table>
       <p class="note">Effect = $100\cdot(e^{\hat\beta}-1)$ from a regression of log inequality on a deregulation dummy with state and year fixed effects. Standard errors are clustered by state. Controls: growth of income per person, unemployment rate, and the shares of Black residents, high-school dropouts and female-headed households. Grey rows are not significant at the 5% level.</p>
+    </div>
+  </section>
+
+  <section id="map">
+    <h2>Inequality across the country</h2>
+    <p class="lead">The map shows how states differ. Choose what to display and move the slider to change the year. Click on a state to see its full history below. Delaware and South Dakota (white) are not part of the authors' data.</p>
+    <div class="card">
+      <div class="controls">
+        <span><label class="title">Show</label>
+          <span class="seg" id="map-view">
+            <button data-v="reform" class="on">Year of deregulation</button>
+            <button data-v="gini">Gini in a year</button>
+            <button data-v="change">Change after the reform</button>
+          </span></span>
+      </div>
+      <div class="controls" id="map-year-box" style="display:none">
+        <label class="title">Year</label>
+        <input type="range" id="map-year" min="1976" max="2006" step="1" value="1976" style="width:260px">
+        <span id="map-year-label">1976</span>
+        <button id="map-play" style="font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer">&#9654; Play</button>
+      </div>
+      <div id="usmap" class="chart" style="height:470px"></div>
+      <p class="note" id="map-note"></p>
     </div>
   </section>
 
@@ -306,6 +330,74 @@ seg('tb-sample', drawTable); seg('tb-ctrl', drawTable); drawTable();
   }
   sel.addEventListener('change', draw); draw();
 })();
+
+/* map */
+const ABBR = {1:'AL',2:'AK',4:'AZ',5:'AR',6:'CA',8:'CO',9:'CT',10:'DE',11:'DC',12:'FL',13:'GA',15:'HI',16:'ID',17:'IL',18:'IN',19:'IA',20:'KS',21:'KY',22:'LA',23:'ME',24:'MD',25:'MA',26:'MI',27:'MN',28:'MS',29:'MO',30:'MT',31:'NE',32:'NV',33:'NH',34:'NJ',35:'NM',36:'NY',37:'NC',38:'ND',39:'OH',40:'OK',41:'OR',42:'PA',44:'RI',45:'SC',46:'SD',47:'TN',48:'TX',49:'UT',50:'VT',51:'VA',53:'WA',54:'WV',55:'WI',56:'WY'};
+const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+function giniChange(s){
+  // average Gini in the 5 years after the reform minus the 5 years before (only reforms inside the data)
+  const pre = [], post = [];
+  D.years.forEach((y,i) => { if (y>=s.reform-5 && y<=s.reform-1) pre.push(s.gini[i]); if (y>=s.reform+1 && y<=s.reform+5) post.push(s.gini[i]); });
+  if (pre.length<3 || post.length<3) return null;
+  return 100*(mean(post)/mean(pre)-1);
+}
+function drawMap(){
+  const view = val('map-view');
+  const yrBox = document.getElementById('map-year-box');
+  yrBox.style.display = view==='gini' ? 'flex' : 'none';
+  const loc = D.states.map(s=>ABBR[s.fips]);
+  let z, text, cs, zmin, zmax, title, note, zmid;
+  if (view==='reform'){
+    z = D.states.map(s=>Math.max(s.reform,1970));
+    text = D.states.map(s=>`<b>${s.name}</b><br>Deregulated: ${s.reform<1976 ? 'before 1976 ('+(s.reform<1970?'1960s or earlier':s.reform)+')' : s.reform}`);
+    cs = [[0,'#0b3c5d'],[0.5,'#5b9bc8'],[1,'#e8f1f7']]; zmin=1970; zmax=2000; title='Year';
+    note = 'Darker states removed their branching rules earlier. Twelve states (darkest) had already done so before 1976. The reforms spread from the Northeast and West to the South and Midwest.';
+  } else if (view==='gini'){
+    const y = +document.getElementById('map-year').value; const i = D.years.indexOf(y);
+    document.getElementById('map-year-label').textContent = y;
+    z = D.states.map(s=>s.gini[i]);
+    text = D.states.map(s=>`<b>${s.name}</b><br>Gini ${y}: ${s.gini[i].toFixed(3)}<br>${s.reform<=y?'already deregulated':'not yet deregulated'}`);
+    cs = [[0,'#fff5eb'],[0.5,'#f39b5c'],[1,'#7f2704']]; zmin=0.36; zmax=0.50; title='Gini';
+    const n = D.states.filter(s=>s.reform<=y).length;
+    note = `Darker = more unequal. In ${y}, ${n} of 49 states had deregulated. Inequality rose almost everywhere over these 30 years, which is why the paper compares states with each other in the same year.`;
+  } else {
+    z = D.states.map(giniChange);
+    text = D.states.map((s,k)=> z[k]===null ? `<b>${s.name}</b><br>Reform ${s.reform<1976?'before 1976':s.reform}: not enough years in the data` :
+      `<b>${s.name}</b> (reform ${s.reform})<br>Gini 5 years after vs. 5 years before: ${z[k]>0?'+':''}${z[k].toFixed(1)}%`);
+    cs = [[0,'#1f5f8b'],[0.5,'#ffffff'],[1,'#b5532f']]; zmin=-8; zmax=8; zmid=0; title='% change';
+    const v = z.filter(x=>x!==null); const nd = v.filter(x=>x<0).length;
+    note = `Blue = Gini fell, red = Gini rose, comparing the 5 years after the reform with the 5 years before. Grey states deregulated too early or too late to compare; white states (Delaware, South Dakota) are not in the data. ${nd} of ${v.length} states show a fall. This is only a simple before/after comparison: it does not remove the general upward trend in inequality, which the regression above does.`;
+  }
+  const zz = z.map(v => v===null ? null : v);
+  const trace = {type:'choropleth', locationmode:'USA-states', locations:loc, z:zz, text, hovertemplate:'%{text}<extra></extra>',
+    colorscale:cs, zmin, zmax, zmid, marker:{line:{color:'#ffffff',width:0.8}},
+    colorbar:{title:{text:title,side:'right'}, thickness:12, len:0.75, tickformat: view==='gini'?'.2f':'d'}};
+  const grey = {type:'choropleth', locationmode:'USA-states', locations:loc.filter((l,k)=>z[k]===null), z:loc.filter((l,k)=>z[k]===null).map(()=>0),
+    text:text.filter((t,k)=>z[k]===null), hovertemplate:'%{text}<extra></extra>', colorscale:[[0,'#b8bdc6'],[1,'#b8bdc6']], showscale:false, marker:{line:{color:'#ffffff',width:0.8}}};
+  const missing = {type:'choropleth', locationmode:'USA-states', locations:['DE','SD'], z:[0,0],
+    text:['<b>Delaware</b><br>Not in the authors\' data','<b>South Dakota</b><br>Not in the authors\' data'], hovertemplate:'%{text}<extra></extra>',
+    colorscale:[[0,'#ffffff'],[1,'#ffffff']], showscale:false, marker:{line:{color:'#9aa1ad',width:1}}};
+  Plotly.react('usmap', view==='change' ? [missing, grey, trace] : [missing, trace],
+    {geo:{scope:'usa', projection:{type:'albers usa'}, showlakes:false, bgcolor:'rgba(0,0,0,0)'}, margin:{l:0,r:0,t:10,b:0}, font:FONT, paper_bgcolor:'#fff'}, CFG);
+  document.getElementById('map-note').textContent = note;
+}
+seg('map-view', drawMap);
+document.getElementById('map-year').addEventListener('input', drawMap);
+let playTimer = null;
+document.getElementById('map-play').addEventListener('click', e => {
+  const sl = document.getElementById('map-year');
+  if (playTimer){ clearInterval(playTimer); playTimer=null; e.target.innerHTML='&#9654; Play'; return; }
+  if (+sl.value>=2006) sl.value = 1976;
+  e.target.innerHTML='&#10074;&#10074; Pause';
+  playTimer = setInterval(() => { sl.value = +sl.value+1; drawMap(); if (+sl.value>=2006){ clearInterval(playTimer); playTimer=null; e.target.innerHTML='&#9654; Play'; } }, 450);
+});
+drawMap();
+document.getElementById('usmap').on('plotly_click', ev => {
+  const ab = ev.points[0].location; const f = Object.keys(ABBR).find(k=>ABBR[k]===ab);
+  const sel = document.getElementById('st-select'); sel.value = f; sel.dispatchEvent(new Event('change'));
+  document.getElementById('states').scrollIntoView({behavior:'smooth'});
+});
+
 </script>
 </body>
 </html>
