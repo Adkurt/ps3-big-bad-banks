@@ -15,6 +15,7 @@ code/
 docs/                             PS4 website (served with GitHub Pages)
   index.html                      the page: text, charts (Plotly) and exam questions
   data.js                         results used by the page, created by make_website_data.py
+  usa_map.js                      US state shapes for the map (from the sane-topojson package used by Plotly)
 ```
 
 ## How to run
